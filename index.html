@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강촌 이야기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  강촌을 처음 알게 되는 사람을 위한 차분한 여행 안내서
+   IDEA   강촌역 안내판 + 여행 책자: 사진 한 장으로 시작해서 장소, 역사, 새 서비스로 이어짐
+   PICTURE 맨 위 겨울 북한강 사진(화면 가득) / 장소를 누르는 그림 지도 / 물안개가 진해지는 새벽 풍경
+   COLOUR 새벽 남색(대표), 안개 흰색, 해돋이 분홍빛 주황(강조)
+   TYPE   제목 Gowun Batang, 본문 Noto Sans KR
+   LAYOUT 위쪽 메뉴 → 큰 사진 → 소개 → 가볼 곳(지도+설명) → 지나온 길 → 더하고 싶은 서비스 */
+
+/* ===== 1. 색깔 ===== */
+:root{
+  color-scheme:light dark;
+  --night:#14213d;            /* 새벽 남색 - 대표색 */
+  --mist:#eef2f6;             /* 안개 흰색 */
+  --dawn:#ff8c69;             /* 해돋이 주황 - 강조색 */
+  --bg:light-dark(#ffffff,#0e1626);
+  --ink:light-dark(#14213d,#e9eef6);
+  --sub:light-dark(#55627a,#a7b3c7);
+  --line:light-dark(#d9dfe8,#2a3954);
+  --card:light-dark(#f4f6fa,#16213a);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ===== 2. 기본 ===== */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:21px}
+p{margin:0 0 .8em;max-width:66ch}
+img{max-width:100%;display:block}
+a{color:inherit}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.small{font-size:14px;color:var(--sub)}
+.lead{font-size:18px}
+
+/* ===== 3. 위쪽 메뉴 (따라다님) ===== */
+nav{position:sticky;top:0;z-index:5;background:var(--night);color:var(--mist)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);max-width:none;overflow-x:auto}
+nav b{font-family:"Gowun Batang",serif;font-size:20px;white-space:nowrap}
+nav a{text-decoration:none;white-space:nowrap;padding:14px 4px;font-size:15px;color:#c9d3e3}
+nav a:hover,nav a:focus-visible{color:#fff;outline:none;box-shadow:inset 0 -3px 0 var(--dawn)}
+
+/* ===== 4. 맨 위 큰 사진 ===== */
+.hero{position:relative;min-height:min(78svh,680px);display:grid;align-items:end;color:#fff;background:var(--night)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,33,61,.95) 0%,rgba(20,33,61,.55) 40%,rgba(20,33,61,0) 70%)}
+.hero .in{position:relative;z-index:1;padding:0 max(5vw,16px) clamp(24px,4vw,48px);max-width:1180px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(72px,14vw,150px);line-height:1;margin:0}
+.hero p{font-size:18px;color:#dfe6f0;margin:8px 0 18px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.35)}
+.facts div{padding:10px 12px 0 0}
+.facts span{display:block;font-size:13px;color:#c9d3e3}
+.facts b{font-size:17px}
+.credit{position:absolute;right:10px;top:10px;z-index:1;font-size:12px;color:#fff;background:rgba(20,33,61,.55);padding:2px 8px;border-radius:4px}
+
+/* ===== 5. 소개 ===== */
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.keys{display:grid;gap:12px}
+.keys div{border-left:4px solid var(--dawn);padding:4px 0 4px 14px}
+.keys b{display:block;font-size:17px}
+
+/* ===== 6. 가볼 곳 (기능 1) ===== */
+.places{background:var(--card)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:stretch;margin-top:16px}
+.map{background:var(--night);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.map svg{width:100%;height:auto;display:block}
+.spot{cursor:pointer}
+.spot circle{fill:var(--mist);stroke:var(--night);stroke-width:3}
+.spot.on circle{fill:var(--dawn);stroke:#fff}
+.spot text{font:700 15px "Noto Sans KR",sans-serif;fill:#fff;paint-order:stroke;stroke:var(--night);stroke-width:5px}
+.spot:focus{outline:none}
+.spot:focus circle{stroke:var(--dawn);stroke-width:5}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px}
+.tabs button,.chips button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--mist);color:var(--night);border-color:var(--mist);font-weight:700}
+.tabs button:focus-visible,.chips button:focus-visible,select:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
+.place{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.place .pic{aspect-ratio:16/9;background:var(--night);position:relative}
+.place .pic img,.place .pic svg{width:100%;height:100%;object-fit:cover}
+.place .pic small{position:absolute;right:8px;bottom:6px;font-size:12px;color:#fff;background:rgba(20,33,61,.6);padding:1px 6px;border-radius:4px}
+.place .body{padding:16px 18px 18px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;padding:0;list-style:none}
+.tags li{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.how{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin:0}
+
+/* ===== 7. 지나온 길 ===== */
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.hgrid figure{margin:0;position:sticky;top:76px}
+.hgrid figure img{border-radius:14px;width:100%;aspect-ratio:4/3;object-fit:cover}
+.hgrid figcaption{font-size:14px;color:var(--sub);margin-top:6px}
+.time{list-style:none;margin:0;padding:0}
+.time li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.time b{font-family:"Gowun Batang",serif;font-size:22px;color:var(--night);white-space:nowrap}
+:root[data-theme=dark] .time b{color:var(--dawn)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .time b{color:var(--dawn)}}
+
+/* ===== 8. 더하고 싶은 서비스: 물안개 예보 (기능 2) ===== */
+.service{background:var(--night);color:var(--mist)}
+.service p{color:#c9d3e3}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.scene{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#2b3a67}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.result{position:absolute;left:16px;top:12px;color:#fff;text-shadow:0 1px 8px rgba(20,33,61,.6)}
+.result .pct{font-family:"Gowun Batang",serif;font-size:clamp(52px,8vw,88px);line-height:1}
+.result .lab{font-size:17px;font-weight:700}
+.fog{transition:opacity .6s}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+.drift2{animation:drift 19s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@media(prefers-reduced-motion:reduce){.drift,.drift2{animation:none}.fog{transition:none}html{scroll-behavior:auto}}
+.sfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-radius:12px;overflow:hidden;margin-top:12px}
+.sfacts div{background:var(--night);padding:10px 12px}
+.sfacts b{display:block;font-size:19px;color:#fff;white-space:nowrap}
+.sfacts span{font-size:13px;color:#c9d3e3}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px}
+.field{margin-bottom:14px}
+.field>label,.field>.lbl{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;color:#fff}
+.field output{font-weight:400;color:var(--dawn);white-space:nowrap}
+select,input[type=range]{width:100%}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#1d2c4f;color:#fff;padding:0 10px}
+input[type=range]{height:40px;accent-color:var(--dawn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.calc{margin-top:14px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px;font-size:15px}
+.calc div{display:flex;justify-content:space-between;padding:3px 0;color:#c9d3e3}
+.calc div b{color:#fff;font-variant-numeric:tabular-nums}
+.calc .sum{border-top:1px solid rgba(255,255,255,.2);margin-top:4px;padding-top:6px;color:#fff;font-weight:700}
+.how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.how3 div{border-top:3px solid var(--dawn);padding-top:10px}
+.how3 h3{color:#fff}
+
+/* ===== 9. 출처, 맨 아래 ===== */
+.src{font-size:14px;color:var(--sub)}
+.src li{margin:4px 0}
+footer{background:var(--night);color:#c9d3e3;font-size:14px}
+
+/* ===== 10. 화면 폭에 따라 ===== */
+@media(max-width:860px){.intro,.pgrid,.hgrid,.sgrid{grid-template-columns:minmax(0,1fr)}.hgrid figure{position:static}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.how3{grid-template-columns:minmax(0,1fr)}.time li{grid-template-columns:5.5em minmax(0,1fr)}.sfacts b{font-size:16px}}
+</style>
+</head>
+<body>
+
+<!-- ===== 위쪽 메뉴 ===== -->
+<nav aria-label="페이지 메뉴">
+  <div class="wrap">
+    <b>강촌</b>
+    <a href="#about">강촌은</a>
+    <a href="#places">가볼 곳</a>
+    <a href="#history">지나온 길</a>
+    <a href="#service">물안개 예보</a>
+    <a href="#sources">출처</a>
+  </div>
+</nav>
+
+<!-- ===== 1. 큰 사진과 이름 ===== -->
+<header class="hero">
+  <img src="photos/gangchon-bridge.jpg" alt="눈 덮인 겨울 강촌의 북한강과 다리">
+  <span class="credit">사진: yeowatzup, CC BY 2.0</span>
+  <div class="in">
+    <h1>강촌</h1>
+    <p>북한강이 감싸 흐르는 춘천의 강가 마을</p>
+    <div class="facts">
+      <div><span>위치</span><b>강원특별자치도 춘천시 남산면</b></div>
+      <div><span>강</span><b>북한강</b></div>
+      <div><span>기차</span><b>경춘선 강촌역</b></div>
+      <div><span>산책길</span><b>북한강 물새길</b></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 2. 강촌은 어떤 곳 ===== -->
+<section class="band" id="about">
+  <div class="wrap intro">
+    <div>
+      <h2>강촌은 어떤 곳일까</h2>
+      <p class="lead">강촌은 이름 그대로 '강가 마을'입니다. 마을 앞으로 북한강이 굽어 흐르고, 강 건너로는 바위산이 가깝게 솟아 있어서 기차 창밖으로 보이는 풍경이 아름답기로 유명합니다.</p>
+      <p>서울에서 경춘선 기차를 타고 한 번에 올 수 있어서 오래전부터 많은 사람이 찾았습니다. 특히 1970~80년대에는 대학생들이 MT를 오는 곳으로 이름을 알렸습니다. 지금은 레일바이크, 폭포, 등산, 강변 산책을 하러 오는 사람이 많습니다.</p>
+    </div>
+    <div class="keys">
+      <div><b>강</b>북한강이 마을을 따라 흐름</div>
+      <div><b>기차</b>1939년부터 경춘선 강촌역이 있음</div>
+      <div><b>산과 폭포</b>삼악산, 구곡폭포, 등선폭포</div>
+      <div><b>새벽</b>추운 날 강 위로 물안개가 피어오름</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. 가볼 곳 (기능 1: 장소를 누르면 사진과 설명이 바뀜) ===== -->
+<section class="band places" id="places">
+  <div class="wrap">
+    <h2>강촌에서 가볼 곳</h2>
+    <p>지도 위 장소나 아래 버튼을 누르면 오른쪽에 사진과 설명이 나옵니다.</p>
+    <div class="pgrid">
+      <div class="map">
+        <!-- 그림 지도 (실제 거리와 모양은 단순하게 바꿔 그림) -->
+        <svg viewBox="0 0 520 400" role="img" aria-label="강촌 그림 지도">
+          <path d="M0 0H520V400H0Z" fill="#1b2b4f"/>
+          <path d="M60 0 L160 120 L90 200 L200 300 L120 400 H0 V0Z M520 60 L420 160 L470 260 L390 400 H520Z" fill="#26386a"/>
+          <!-- 북한강 -->
+          <path d="M-20 70 C120 90 200 160 250 200 S330 300 540 330" fill="none" stroke="#5b86c4" stroke-width="44" stroke-linecap="round"/>
+          <text x="420" y="372" font-size="14" fill="#9fbbe6" font-family="Noto Sans KR">북한강</text>
+          <!-- 옛 경춘선 철길 (레일바이크) -->
+          <path d="M520 150 C450 170 390 200 330 230" fill="none" stroke="#ff8c69" stroke-width="4" stroke-dasharray="10 7"/>
+          <text x="452" y="208" font-size="13" fill="#ffb59e" font-family="Noto Sans KR">옛 철길</text>
+          <g id="spots"></g>
+        </svg>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <article class="place" aria-live="polite">
+        <div class="pic" id="pPic"></div>
+        <div class="body">
+          <h3 id="pName"></h3>
+          <p id="pText"></p>
+          <ul class="tags" id="pTags"></ul>
+          <p class="how" id="pHow"></p>
+        </div>
+      </article>
+    </div>
+    <p class="small" style="margin-top:12px">요금, 운영 시간은 자주 바뀌어서 넣지 않았습니다. 가기 전에 각 장소 누리집에서 확인하세요.</p>
+  </div>
+</section>
+
+<!-- ===== 4. 지나온 길 ===== -->
+<section class="band" id="history">
+  <div class="wrap hgrid">
+    <figure>
+      <img src="photos/old-station-1984.jpg" alt="1984년 옛 강촌역 근처 강가를 지나는 열차">
+      <figcaption>1984년, 강가의 옛 강촌역 근처를 지나는 열차. 사진: Konarail, CC BY-SA 4.0</figcaption>
+    </figure>
+    <div>
+      <h2>강촌이 지나온 길</h2>
+      <p>강촌의 모습은 기차역과 함께 바뀌어 왔습니다.</p>
+      <ol class="time">
+        <li><b>1939</b><span>경춘선이 놓이면서 북한강 가에 강촌역이 생깁니다.</span></li>
+        <li><b>1970~80년대</b><span>기차를 타고 오는 대학생 MT 장소로 이름을 알립니다.</span></li>
+        <li><b>2010</b><span>경춘선 복선전철이 생기면서 강촌역이 강가를 떠나 새 자리로 옮겨 갑니다.</span></li>
+        <li><b>2012</b><span>기차가 다니지 않게 된 옛 철길 위로 레일바이크가 달리기 시작합니다.</span></li>
+        <li><b>지금</b><span>레일바이크, 폭포, 산, 강변 산책을 즐기러 오는 여행지가 되었습니다.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5. 강촌에 더하고 싶은 서비스 (기능 2: 물안개 예보) ===== -->
+<section class="band service" id="service">
+  <div class="wrap">
+    <h2>강촌에 더하고 싶은 서비스: 북한강 물안개 예보</h2>
+    <p>강촌의 북한강은 추운 새벽에 피어오르는 물안개가 아름답습니다. 하지만 언제 가야 볼 수 있는지 알 방법이 없어서 헛걸음하기 쉽습니다. 그래서 새벽 날씨를 넣으면 물안개가 생길 확률을 알려 주는 서비스를 생각했습니다. 아래에서 직접 조건을 바꿔 보세요.</p>
+
+    <div class="sgrid">
+      <div>
+        <div class="scene">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a67"/><stop offset=".7" stop-color="#c97b84"/><stop offset="1" stop-color="#ffc3a0"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fb0"/><stop offset="1" stop-color="#2d3e66"/></linearGradient>
+              <linearGradient id="mistG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f6" stop-opacity="0"/><stop offset=".5" stop-color="#eef2f6" stop-opacity=".95"/><stop offset="1" stop-color="#eef2f6" stop-opacity=".6"/></linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#sky)"/>
+            <circle cx="560" cy="300" r="46" fill="#ffd6a5"/>
+            <path d="M0 290 Q120 200 240 260 T470 230 T680 250 T800 230 V340 H0Z" fill="#7d7aa3"/>
+            <path d="M0 320 Q90 250 200 300 T420 280 T620 300 T800 280 V360 H0Z" fill="#525a87"/>
+            <rect y="340" width="800" height="160" fill="url(#water)"/>
+            <path d="M0 360 H800 M60 390 H420 M300 420 H760" stroke="#c7cbe0" stroke-opacity=".35" stroke-width="2"/>
+            <!-- 물안개 (확률에 따라 진하기가 바뀜) -->
+            <g class="fog" id="fog">
+              <rect class="drift" x="-60" y="290" width="920" height="110" fill="url(#mistG)"/>
+              <rect class="drift2" x="-60" y="330" width="920" height="90" fill="url(#mistG)" opacity=".8"/>
+              <ellipse class="drift" cx="250" cy="355" rx="260" ry="26" fill="#eef2f6" opacity=".7"/>
+              <ellipse class="drift2" cx="620" cy="345" rx="240" ry="22" fill="#eef2f6" opacity=".6"/>
+            </g>
+            <path d="M0 450 Q200 420 420 445 T800 435 V500 H0Z" fill="#1c2747"/>
+            <g id="reeds" stroke="#1c2747" stroke-width="3" stroke-linecap="round"></g>
+          </svg>
+          <div class="result" aria-live="polite">
+            <div class="pct" id="pct">0%</div>
+            <div class="lab" id="lab">-</div>
+          </div>
+        </div>
+        <div class="sfacts">
+          <div><b id="sunrise">-</b><span>해 뜨는 시간(약)</span></div>
+          <div><b id="best">-</b><span>보기 좋은 시간</span></div>
+          <div><b id="diff">-</b><span>물과 공기 온도 차이</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="field"><label for="month">언제 가나요?</label><select id="month"></select></div>
+        <div class="field"><label for="air">새벽 기온 <output id="airOut"></output></label><input type="range" id="air" min="-15" max="25" step="1"></div>
+        <div class="field"><label for="water">강물 온도 <output id="waterOut"></output></label><input type="range" id="water" min="0" max="28" step="1"></div>
+        <div class="field"><div class="lbl">바람</div><div class="chips" data-key="wind"></div></div>
+        <div class="field"><div class="lbl">하늘</div><div class="chips" data-key="sky"></div></div>
+        <div class="field"><div class="lbl">습도</div><div class="chips" data-key="hum"></div></div>
+        <div class="calc" id="calc"></div>
+      </div>
+    </div>
+
+    <div class="how3">
+      <div><h3>원리</h3><p>차가운 공기가 따뜻한 강물 위를 지나면, 강에서 올라온 수증기가 식어 작은 물방울이 됩니다. 추운 날 입김이 하얗게 보이는 것과 같습니다.</p></div>
+      <div><h3>알고리즘</h3><p>강물 온도와 새벽 기온의 차이, 바람, 하늘, 습도마다 점수를 매겨 모두 더하고 0~100% 사이로 맞춥니다. 계산 내역이 위 오른쪽 칸에 보입니다.</p></div>
+      <div><h3>쓰는 기술과 좋아지는 점</h3><p>날씨 데이터와 확률 계산, 웹페이지를 씁니다. 강촌역 안내판 QR로 접속하면 헛걸음이 줄고, 물안개가 강촌의 새벽 볼거리가 됩니다.</p></div>
+    </div>
+    <p class="small" style="margin-top:12px;color:#a7b3c7">달별 기온, 강물 온도, 해 뜨는 시간과 점수 기준은 원리를 바탕으로 정한 대략값입니다.</p>
+  </div>
+</section>
+
+<!-- ===== 6. 출처 ===== -->
+<section class="band" id="sources">
+  <div class="wrap">
+    <h2>사진 출처</h2>
+    <ul class="src" id="src"></ul>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">2026학년도 스마트IT과 개인별 창의융합 프로젝트 · RAS on 강촌 · 만든 사람: 이현서</div>
+</footer>
+
+<script>
+{
+  /* ============================================
+     [데이터 1] 가볼 곳
+     - x, y : 그림 지도 위 위치 (가로 0~520, 세로 0~400)
+     - photo : 사진 파일 (없으면 "" → 그림으로 대신 보여 줌)
+     ============================================ */
+  const places = [
+    { name: "옛 강촌역과 강변", x: 300, y: 250, photo: "photos/gangchon-bridge.jpg", credit: "yeowatzup, CC BY 2.0",
+      text: "2010년까지 기차가 서던 강가의 옛 역 주변입니다. 북한강을 따라 걷는 강변 산책길(북한강 물새길)이 이어지고, 레일바이크 여행이 끝나는 곳이기도 합니다.",
+      tags: ["강변 산책", "북한강 물새길", "레일바이크 도착지"], how: "가는 길: 지금의 강촌역에서 강 쪽으로 걸어서 갈 수 있습니다." },
+    { name: "강촌레일파크", x: 440, y: 170, photo: "photos/railpark.jpg", credit: "Gage Skidmore, CC BY-SA 4.0",
+      text: "기차가 더 이상 다니지 않는 옛 경춘선 철길 위를 레일바이크를 타고 달립니다. 강과 산을 보며 옛 강촌역 쪽으로 내려옵니다.",
+      tags: ["레일바이크", "옛 경춘선 철길", "2012년 시작"], how: "가는 길: 김유정역 쪽 탑승장에서 출발합니다. 미리 예약하는 것이 좋습니다." },
+    { name: "구곡폭포와 문배마을", x: 150, y: 330, photo: "",
+      text: "아홉 굽이를 돌아 떨어진다고 해서 이름 붙은 높이 약 50m의 폭포입니다. 겨울에는 폭포가 얼어 빙벽이 됩니다. 폭포 위 산속에는 문배마을이 있습니다.",
+      tags: ["폭포", "겨울 빙벽", "산속 마을"], how: "가는 길: 강촌역에서 버스나 택시로 폭포 입구까지 가서 걸어 올라갑니다." },
+    { name: "삼악산과 등선폭포", x: 210, y: 110, photo: "photos/samaksan.jpg", credit: "Sadopaul, CC BY 4.0",
+      text: "봉우리 세 개가 있어 삼악산이라고 부르며, 가장 높은 용화봉은 654m입니다. 오르는 길에는 바위 협곡 사이로 떨어지는 등선폭포가 있습니다.",
+      tags: ["등산", "바위산", "협곡 폭포"], how: "가는 길: 강촌에서 강 건너편으로 가면 등산로 입구가 있습니다." },
+    { name: "지금의 강촌역", x: 360, y: 320, photo: "photos/gangchon-station.jpg", credit: "Twotwo2019, CC BY-SA 3.0",
+      text: "2010년 복선전철이 생기면서 새로 지은 역입니다. 서울에서 수도권 전철 경춘선이나 ITX-청춘을 타고 올 수 있어서 강촌 여행의 출발점이 됩니다.",
+      tags: ["경춘선", "ITX-청춘", "여행 출발점"], how: "가는 길: 서울 쪽에서 경춘선을 타고 강촌역에서 내립니다." }
+  ];
+
+  /* 사진이 없는 장소에 보여 줄 폭포 그림 */
+  const fallSVG = '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#26386a"/>' +
+    '<path d="M0 180 L0 40 L110 20 L130 180Z M320 180 L320 30 L200 25 L185 180Z" fill="#1b2b4f"/>' +
+    '<path d="M130 22 H190 L185 180 H135Z" fill="#9fc3ea"/><path d="M145 22 V180 M160 22 V180 M175 22 V180" stroke="#eef2f6" stroke-width="3" opacity=".7"/>' +
+    '<ellipse cx="160" cy="176" rx="70" ry="12" fill="#eef2f6" opacity=".6"/></svg>';
+
+  /* [데이터 2] 사진 출처 목록 */
+  const sources = [
+    ["겨울 북한강과 다리", "yeowatzup, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Gangchon,_South_Korea_(3150017175).jpg"],
+    ["1984년 옛 강촌역 근처 열차", "Konarail, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Front_of_the_Gangchon_Station_with_Tongil_Train_1984.jpg"],
+    ["강촌레일파크 열차", "Gage Skidmore, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Gangchon_Rail_Park_train_-_54971861637.jpg"],
+    ["삼악산", "Sadopaul, CC BY 4.0", "https://commons.wikimedia.org/wiki/File:%EC%82%BC%EC%95%85%EC%82%B0_%EC%A0%95%EC%83%81_1.jpg"],
+    ["지금의 강촌역", "Twotwo2019, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gangchon_Station-front_1.jpg"]
+  ];
+
+  /* ---------- 기능 1: 가볼 곳 ---------- */
+  document.getElementById("spots").innerHTML = places.map((p, i) =>
+    '<g class="spot" data-i="' + i + '" tabindex="0" role="button" aria-label="' + p.name + '">' +
+    '<circle cx="' + p.x + '" cy="' + p.y + '" r="11"/>' +
+    '<text x="' + p.x + '" y="' + (p.y - 20) + '" text-anchor="middle">' + p.name + '</text></g>').join("");
+  document.getElementById("tabs").innerHTML = places.map((p, i) =>
+    '<button type="button" data-i="' + i + '">' + p.name + '</button>').join("");
+
+  function showPlace(i) {
+    const p = places[i];
+    document.getElementById("pPic").innerHTML = p.photo
+      ? '<img src="' + p.photo + '" alt="' + p.name + '"><small>사진: ' + p.credit + '</small>'
+      : fallSVG;
+    document.getElementById("pName").textContent = p.name;
+    document.getElementById("pText").textContent = p.text;
+    document.getElementById("pTags").innerHTML = p.tags.map(t => '<li>' + t + '</li>').join("");
+    document.getElementById("pHow").textContent = p.how;
+    document.querySelectorAll(".spot").forEach(g => g.classList.toggle("on", g.dataset.i == i));
+    document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.i == i));
+  }
+  document.querySelectorAll(".spot, #tabs button").forEach(el => {
+    el.addEventListener("click", () => showPlace(el.dataset.i));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPlace(el.dataset.i); } });
+  });
+  showPlace(0);
+
+  /* ============================================
+     기능 2: 물안개 예보
+     [데이터 3] 달별 값 (대략값): sun 해 뜨는 시간, air 새벽 기온, water 강물 온도
+     ============================================ */
+  const months = [
+    { m: "1월", sun: "7:45", air: -12, water: 3 }, { m: "2월", sun: "7:25", air: -9, water: 3 },
+    { m: "3월", sun: "6:50", air: -3, water: 6 },  { m: "4월", sun: "6:05", air: 3, water: 11 },
+    { m: "5월", sun: "5:30", air: 9, water: 16 },  { m: "6월", sun: "5:10", air: 15, water: 20 },
+    { m: "7월", sun: "5:20", air: 20, water: 23 }, { m: "8월", sun: "5:45", air: 20, water: 25 },
+    { m: "9월", sun: "6:10", air: 14, water: 22 }, { m: "10월", sun: "6:35", air: 6, water: 17 },
+    { m: "11월", sun: "7:05", air: -1, water: 11 },{ m: "12월", sun: "7:35", air: -8, water: 6 }
+  ];
+  /* [데이터 4] 버튼 조건과 점수 */
+  const options = {
+    wind: [ { t: "없음", s: 25 }, { t: "약함", s: 10 }, { t: "강함", s: -20 } ],
+    sky:  [ { t: "맑음", s: 20 }, { t: "구름 조금", s: 8 }, { t: "흐림", s: 0 }, { t: "비", s: -25 } ],
+    hum:  [ { t: "높음", s: 15 }, { t: "보통", s: 5 }, { t: "낮음", s: -5 } ]
+  };
+  const names = { wind: "바람", sky: "하늘", hum: "습도" };
+
+  const thisMonth = new Date().getMonth();
+  const state = { month: thisMonth, air: months[thisMonth].air, water: months[thisMonth].water, wind: 0, sky: 0, hum: 0 };
+
+  /* [알고리즘] 온도 차이 점수 */
+  function diffScore(d) {
+    if (d >= 10) return 40;
+    if (d >= 6) return 30;
+    if (d >= 3) return 15;
+    if (d > 0) return 5;
+    return 0;
+  }
+  /* [알고리즘] 모든 점수를 더해 확률 만들기 */
+  function calculate() {
+    const diff = state.water - state.air;
+    const parts = [
+      { t: "온도 차이 " + diff + "℃", s: diffScore(diff) },
+      { t: names.wind + " " + options.wind[state.wind].t, s: options.wind[state.wind].s },
+      { t: names.sky + " " + options.sky[state.sky].t, s: options.sky[state.sky].s },
+      { t: names.hum + " " + options.hum[state.hum].t, s: options.hum[state.hum].s }
+    ];
+    const total = Math.max(0, Math.min(100, parts.reduce((sum, p) => sum + p.s, 0)));
+    return { diff, parts, total };
+  }
+  function label(p) {
+    if (p >= 80) return "물안개 가득! 꼭 가 보세요";
+    if (p >= 55) return "물안개가 잘 보일 거예요";
+    if (p >= 30) return "옅은 물안개가 조금";
+    return "물안개는 어려워요";
+  }
+  function bestTime(sun) {               // 해 뜨는 시간 앞뒤 30분
+    const [h, m] = sun.split(":").map(Number);
+    const t = h * 60 + m;
+    const fmt = x => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0");
+    return fmt(t - 30) + "~" + fmt(t + 30);
+  }
+  function draw() {
+    const r = calculate(), mo = months[state.month];
+    document.getElementById("pct").textContent = r.total + "%";
+    document.getElementById("lab").textContent = label(r.total);
+    document.getElementById("sunrise").textContent = mo.sun;
+    document.getElementById("best").textContent = r.total >= 30 ? bestTime(mo.sun) : "다른 날 추천";
+    document.getElementById("diff").textContent = r.diff + "℃";
+    document.getElementById("airOut").textContent = state.air + "℃";
+    document.getElementById("waterOut").textContent = state.water + "℃";
+    document.getElementById("fog").style.opacity = (r.total / 100).toFixed(2);
+    document.getElementById("calc").innerHTML =
+      r.parts.map(p => '<div><span>' + p.t + '</span><b>' + (p.s > 0 ? "+" : "") + p.s + '</b></div>').join("") +
+      '<div class="sum"><span>합계 (0~100%)</span><b>' + r.total + '%</b></div>';
+    document.querySelectorAll(".chips").forEach(box =>
+      box.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === state[box.dataset.key])));
+  }
+
+  const monthSel = document.getElementById("month");
+  monthSel.innerHTML = months.map((mo, i) => '<option value="' + i + '">' + mo.m + '</option>').join("");
+  monthSel.value = state.month;
+  const air = document.getElementById("air"), water = document.getElementById("water");
+  air.value = state.air; water.value = state.water;
+  monthSel.addEventListener("change", () => {
+    state.month = Number(monthSel.value);
+    state.air = months[state.month].air; state.water = months[state.month].water;
+    air.value = state.air; water.value = state.water;
+    draw();
+  });
+  air.addEventListener("input", () => { state.air = Number(air.value); draw(); });
+  water.addEventListener("input", () => { state.water = Number(water.value); draw(); });
+  document.querySelectorAll(".chips").forEach(box => {
+    const key = box.dataset.key;
+    box.innerHTML = options[key].map((o, i) => '<button type="button" data-i="' + i + '">' + o.t + '</button>').join("");
+    box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state[key] = Number(b.dataset.i); draw(); } });
+  });
+
+  // 갈대 그리기 (반복문)
+  let reeds = "", seed = 7;
+  for (let i = 0; i < 40; i++) {
+    seed = seed * 16807 % 2147483647;
+    const x = 10 + i * 20 + seed % 9, h = 30 + seed % 40;
+    reeds += '<line x1="' + x + '" y1="470" x2="' + (x + 6) + '" y2="' + (470 - h) + '"/>';
+  }
+  document.getElementById("reeds").innerHTML = reeds;
+  draw();
+
+  /* ---------- 출처 목록 ---------- */
+  document.getElementById("src").innerHTML = sources.map(s =>
+    '<li>' + s[0] + ': ' + s[1] + ', 위키미디어 공용 (<a href="' + s[2] + '">원본 보기</a>)</li>').join("");
+}
+</script>
+</body>
+</html>
